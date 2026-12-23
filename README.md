@@ -126,3 +126,25 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 - Ten levels that introduce the skills one at a time and then combine them, each with a limited number of each skill and a rescue target. Every level has been checked by a scripted solution, and none can be cleared without using skills.
 - Release-rate dial, pause, fast forward, a two-click nuke, and a minimap to scroll the level. Unlocked levels and best results are saved in the browser.
 - Controls: pick a skill, then click or tap a Bumbling. 1–8 pick skills, − and + change the release rate, P pauses, F fast-forwards, Esc opens the level menu, and the arrow keys or dragging scroll. Phones work best held sideways.
+
+# Critter Karts
+
+`games/critter-karts/` is a 3D kart racer in the style of Mario Kart, in a single HTML file. It draws with plain WebGL, with no libraries.
+
+- Four tracks: Clover Meadow, Coconut Bay (piers and a jump over the sea), Frostbite Pass (slippery ice) and Starlight Way (a rainbow road with no railings). Each race is three laps with eight karts.
+- Grand Prix over all four tracks for points, or a single race. Three speeds: Chill, Zippy and Bonkers.
+- Eight critters with their own top speed, acceleration, handling and weight.
+- Hold a drift until the sparks turn blue, orange or purple, then let go for a boost. Press drift in the air for a trick boost, and press the gas during the countdown (at about "1") for a rocket start.
+- Eight items: soda, triple soda, bouncing acorn, homing bee, jam puddle, bubble shield, star and storm. Karts further back get stronger ones. Coins raise your top speed a little.
+- Two players on one screen, split down the middle or across.
+- Controls: arrow keys or W A S D, Space to drift, E or Enter for items (hold back to throw behind you), P to pause, M to mute. With two players: player 1 uses W A S D, Space and E, player 2 uses the arrow keys, right Shift or / and Enter. Gamepads work too. On touch screens the kart drives itself and you steer with a slider. Best times and cups won are saved in the browser.
+
+# Putt Island
+
+`games/putt-island/` is 3D mini golf in a single HTML file, using the same small WebGL engine as Critter Karts.
+
+- Nine holes across a beach, a sunset island and a volcano, with windmills, ramps, a water jump, sand, ice, bumpers, moving blocks, spinning bars, boosters and a wormhole.
+- One to four players taking turns on one device, with computer players filling in (Relaxed, Steady or Sharp). They plan by simulating shots with the real ball physics.
+- Water costs a penalty stroke, and you pick up after 8. Practise any hole on its own; best scores are saved in the browser.
+- Controls: drag back anywhere and let go to putt. Turn the camera with the on-screen buttons, a right-drag or two fingers, and scroll or pinch to zoom. On a keyboard, left and right aim, hold Space for power, Q and E turn the camera.
+- Holes are drawn as text maps in the `HOLES` list, so adding one is easy.
