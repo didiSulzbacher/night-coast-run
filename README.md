@@ -134,10 +134,10 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 - Four tracks: Clover Meadow, Coconut Bay (piers and a jump over the sea), Frostbite Pass (slippery ice) and Starlight Way (a rainbow road with no railings). Each race is three laps with eight karts.
 - Grand Prix over all four tracks for points, or a single race. Three speeds: Chill, Zippy and Bonkers.
 - Eight critters with their own top speed, acceleration, handling and weight.
-- Hold a drift until the sparks turn blue, orange or purple, then let go for a boost. Press drift in the air for a trick boost, and press the gas during the countdown (at about "1") for a rocket start.
+- Hold a drift until the sparks turn blue, orange or purple, then let go for a boost. Press the same button on a ramp, or in the air after one, for a higher jump and a boost when you land. Press the gas during the countdown (at about "1") for a rocket start.
 - Eight items: soda, triple soda, bouncing acorn, homing bee, jam puddle, bubble shield, star and storm. Karts further back get stronger ones. Coins raise your top speed a little.
 - Two players on one screen, split down the middle or across.
-- Controls: arrow keys or W A S D, Space to drift, E or Enter for items (hold back to throw behind you), P to pause, M to mute. With two players: player 1 uses W A S D, Space and E, player 2 uses the arrow keys, right Shift or / and Enter. Gamepads work too. On touch screens the kart drives itself and you steer with a slider. Best times and cups won are saved in the browser.
+- Controls: arrow keys or W A S D, Space to jump and drift, E or Enter for items (hold back to throw behind you), P to pause, M to mute. With two players: player 1 uses W A S D, Space and E, player 2 uses the arrow keys, right Shift or / and Enter. Gamepads work too. On touch screens the kart drives itself and you steer with a slider. Best times and cups won are saved in the browser.
 
 # Putt Island
 
