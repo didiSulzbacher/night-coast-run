@@ -71,7 +71,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <canvas id="c"></canvas><canvas id="hud"></canvas>
   <div class="touch">
     <div id="steer"><div id="knobBase"><div id="knob"></div></div></div>
-    <div class="tb" id="tItem">ITEM</div><div class="tb" id="tBrake">BRAKE</div><div class="tb" id="tDrift">DRIFT</div>
+    <div class="tb" id="tItem">ITEM</div><div class="tb" id="tBrake">BRAKE</div><div class="tb" id="tDrift">JUMP<br>DRIFT</div>
   </div>
   <div class="corner"><button id="muteBtn" aria-label="Sound on or off">♪</button><button id="pauseBtn" aria-label="Pause">II</button></div>
 
@@ -288,7 +288,7 @@ const TRACKS = [
     env: { top: [.2, .5, .95], hor: [.75, .9, 1], sun: [.5, .75, .35], sunC: [.75, .68, .5], ambT: [.55, .6, .7], ambB: [.36, .38, .3], fog: [140, 420], stars: 0 } },
   { id: 'bay', name: 'Coconut Bay', hw: 8, verge: 5, seed: 8, bpm: 120, key: 5,
     pts: [[-20, -140, 1], [45, -142, 1], [100, -118, 1.5], [122, -62, 3], [92, -16, 3], [104, 40, 2], [142, 84, 2], [126, 140, 2], [64, 150, 2], [16, 118, 3], [-2, 66, 5], [-34, 26, 6], [-84, 34, 5], [-108, 84, 3], [-160, 92, 2], [-180, 40, 2], [-152, -16, 2], [-148, -78, 1.5], [-120, -126, 1], [-70, -138, 1]],
-    open: [[.27, .34], [.385, .445], [.505, .565], [.74, .82]], boxes: [.1, .35, .6, .87], pads: [[.38, 0], [.48, 0], [.9, 3]], ramps: [[.4, 0, 8.4]], gap: [.4087, .4237], coins: [[.05, 3], [.17, -4], [.3, 0], [.52, 3], [.66, -3], [.78, 0]],
+    open: [[.27, .34], [.385, .4245], [.505, .565], [.74, .82]], boxes: [.1, .35, .6, .87], pads: [[.38, 0], [.48, 0], [.9, 3]], ramps: [[.4, 0, 8.4]], gap: [.4087, .4237], coins: [[.05, 3], [.17, -4], [.3, 0], [.52, 3], [.66, -3], [.78, 0]],
     road: 0xc79a63, curb: [0xffffff, 0x23b5c9], grass: [0xf2dba0, 0xead092], wall: [0x9a6a3c, 0xb98450], hill: 9, water: -1.6, waterC: [.1, .68, .8], island: 34,
     env: { top: [.12, .5, .86], hor: [1, .88, .72], sun: [-.6, .5, .45], sunC: [.85, .66, .42], ambT: [.52, .58, .72], ambB: [.42, .36, .32], fog: [150, 460], stars: 0 } },
   { id: 'frost', name: 'Frostbite Pass', hw: 8.5, verge: 5, seed: 21, bpm: 140, key: 9, ice: [[.2, .34], [.62, .74]],
@@ -500,7 +500,7 @@ function newRace(def, humans, crits) {
   ids = ids.concat(crits.slice().reverse());
   karts = ids.map((c, i) => { const s = -7 - i * 4.2, d = i & 1 ? 3.6 : -3.6, p = pos(s, d), hi = crits.indexOf(c), st = CRIT[c].st, k = {
     c, human: hi >= 0 && humans > 0, pl: hi, name: CRIT[c].name, x: p[0], y: p[1], z: p[2], yaw: yawAt(s), sp: 0, vx: 0, vz: 0, vy: 0, gy: p[1], air: 0, on: true, i: 0, s: 0, d: 0, prog: s, lap: 1, top: 1 + (st[0] - 3) * .012, acc: .85 + st[1] * .09, turn: 1.42 + st[2] * .045, wt: .7 + st[3] * .15,
-    steer: 0, drift: 0, chg: 0, boost: 0, spin: 0, star: 0, small: 0, bub: 0, inv: 0, coins: 0, item: null, n: 0, roll: 0, itemT: 0, fall: 0, trick: 0, hop: 0, held: 0, prevDrift: false, prevItem: false, done: 0, lapT: 0, best: 1e9, gas0: 0, rank: i + 1, ai: { off: (R() - .5) * 6, t: 0, skill: .97 + R() * .05, chg: 0 }, wh: 0, vis: 0, pitch: 0, msg: '', msgT: 0, wrong: 0 };
+    steer: 0, drift: 0, chg: 0, boost: 0, spin: 0, star: 0, small: 0, bub: 0, inv: 0, coins: 0, item: null, n: 0, roll: 0, itemT: 0, fall: 0, trick: 0, hop: 0, hopped: false, ready: 0, prevDrift: false, prevItem: false, done: 0, lapT: 0, best: 1e9, gas0: 0, rank: i + 1, ai: { off: (R() - .5) * 6, t: 0, skill: .97 + R() * .05, chg: 0 }, wh: 0, vis: 0, pitch: 0, msg: '', msgT: 0, wrong: 0 };
     locate(k, true); return k; });
   order = karts.slice(); cams = []; const hs = karts.filter(k => k.human).sort((a, b) => a.pl - b.pl); for (const k of hs) cams.push({ k, yaw: k.yaw, y: k.y, fov: 1.1, x: 0, z: 0, shake: 0 });
 }
@@ -557,9 +557,10 @@ function useItem(k, back) {
   k.item = null; k.n = 0;
 }
 
+function trick(k, lift) { if (k.trick || k.fall) return; k.trick = 1; k.trickT = k.air; k.vy = max(k.vy, 0) + lift; say(k, 'Trick!', .7); hear(k, 'tier', 3); puff(k.x, k.y + 1, k.z, 14, hsl(R(), 1, .7), 8, .35, .5, 5); }
 function stepKart(k, dt) {
   const V = SPEEDS[opt.speed].v, racing = count <= 0, auto = !k.human || k.done || k.bot; let I = auto ? think(k, dt) : input(k.pl);
-  for (const f of ['boost', 'spin', 'star', 'small', 'bub', 'inv', 'msgT', 'hop']) if (k[f] > 0) k[f] = max(0, k[f] - dt);
+  for (const f of ['boost', 'spin', 'star', 'small', 'bub', 'inv', 'msgT', 'hop', 'ready']) if (k[f] > 0) k[f] = max(0, k[f] - dt);
   if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.roll = 0; k.item = pickItem(k); k.n = k.item === 'soda3' ? 3 : 1; k.itemT = 1 + R() * 3.5; } }
   if (!racing) { k.gas0 = I.gas && k.human && !tch.on ? k.gas0 + dt : 0; k.prevDrift = I.drift; k.prevItem = I.item; k.pressGas = I.gas; return; }
   if (raceT === 0 && k.human && k.gas0 > .35 && k.gas0 < 1.5) { k.boost = 1; say(k, 'Rocket start!'); hear(k, 'boost'); } if (raceT === 0 && !k.human && R() < .3) k.boost = .5;
@@ -581,15 +582,18 @@ function stepKart(k, dt) {
   else k.sp *= Math.exp(-.9 * dt);
   // steering and drifting
   k.steer += (I.st - k.steer) * (1 - Math.exp(-11 * dt)); const sf = clamp(k.sp / (V * .35), -1, 1) * (V / 34);
-  if (pressD && k.on) { k.vy = 5; k.on = false; k.hop = .4; k.y += .05; hear(k, 'hop'); }
-  else if (pressD && !k.on && k.air > .2 && !k.trick && k.hop <= 0) { k.trick = 1; hear(k, 'tier', 3); }
+  // on a ramp (or just before it) the button readies a trick for take-off; in the air off a ramp it does one at once; anywhere else it hops
+  const onRamp = T.ramps.some(r => { const q = mod(k.s - r.s + 9, T.L); return q < r.len + 9 && abs(k.d - r.d) < r.w; });
+  if (pressD && k.on && onRamp && !k.drift) k.ready = .9;
+  else if (pressD && k.on) { k.vy = max(k.vy, 0) + 7.5; k.on = false; k.hopped = true; k.hop = .5; k.y += .05; hear(k, 'hop'); }
+  else if (pressD && !k.hopped) trick(k, 2);
   if (I.drift && !k.drift && k.hop > 0 && abs(I.st) > .25 && k.sp > V * .5) { k.drift = Math.sign(I.st); k.chg = 0; }
   let rate = k.steer * k.turn * sf;
   if (k.drift) { const inw = k.steer * k.drift, t0 = tier(k.chg); rate = k.drift * (1.08 + inw * .78) * k.turn * .82 * sf; if (k.on) k.chg += dt * (1 + inw * .4);
     if (tier(k.chg) > t0) hear(k, 'tier', tier(k.chg)); if (k.on) { const c = [[.9, .9, .9], [.35, .7, 1], [1, .6, .15], [.95, .4, 1]][tier(k.chg)]; for (const s of [-1, 1]) if (R() < .7) puff(k.x - sin(k.yaw) * 1.1 - cos(k.yaw) * s, k.y + .2, k.z - cos(k.yaw) * 1.1 + sin(k.yaw) * s, 1, c, 5, tier(k.chg) ? .34 : .26, .3, 4); }
     if (!I.drift || k.sp < V * .35) { const t = tier(k.chg); if (t && !I.drift) { k.boost = max(k.boost, [0, .55, 1.05, 1.7][t]); hear(k, 'boost'); } k.drift = 0; } }
-  if (!k.on) rate *= .45; k.yaw = wrapA(k.yaw - rate * dt);
-  const grip = 1 - Math.exp(-(!k.on ? 1.2 : ice ? 2.2 : k.drift ? 4.6 : 10) * dt); k.vx += (sin(k.yaw) * k.sp - k.vx) * grip; k.vz += (cos(k.yaw) * k.sp - k.vz) * grip;
+  if (!k.on && !k.drift) rate *= .7; k.yaw = wrapA(k.yaw - rate * dt);
+  const grip = 1 - Math.exp(-(!k.on ? 3 : ice ? 2.2 : k.drift ? 4.6 : 10) * dt); k.vx += (sin(k.yaw) * k.sp - k.vx) * grip; k.vz += (cos(k.yaw) * k.sp - k.vz) * grip;
   k.x += k.vx * dt; k.z += k.vz * dt;
   const s0 = k.s; locate(k); k.prog += wrapS(k.s - s0);
   // barriers
@@ -598,9 +602,9 @@ function stepKart(k, dt) {
   // height
   const g = ground(k.s, k.d); k.vy -= 30 * dt; k.y += k.vy * dt;
   if (g !== null && k.y <= g + (k.on && k.vy < 3 ? .3 : 0) && k.y > g - 3.2) {
-    const v = clamp((g - k.gy) / dt, -16, g - k.gy > .6 ? 3 : 13); if (!k.on && k.air > .35) { puff(k.x, g + .2, k.z, 8, [.9, .9, .9], 6, .4, .4); if (k.trick) { k.boost = max(k.boost, .7); hear(k, 'boost'); } }
-    k.y = g; k.vy = v; k.on = true; k.air = 0; k.trick = 0;
-  } else { k.on = false; k.air += dt; }
+    const v = clamp((g - k.gy) / dt, -16, g - k.gy > .6 ? 3 : 13); if (!k.on && k.air > .35) { puff(k.x, g + .2, k.z, 8, [.9, .9, .9], 6, .4, .4); if (k.trick) { k.boost = max(k.boost, .9); hear(k, 'boost'); } }
+    k.y = g; k.vy = v; k.on = true; k.air = 0; k.trick = 0; k.hopped = false;
+  } else { if (k.on && k.ready > 0) { k.ready = 0; trick(k, 3); } k.on = false; k.air += dt; }
   if (g !== null) k.gy = g; else if (k.y < roadY(k.s) - 1.6) { k.fall = 2; k.drift = 0; k.boost = 0; k.vy = min(k.vy, 0); hear(k, 'fall'); k.safe = k.s; if (T.def.gap) { const a = T.def.gap[0] * T.L - 34, q = mod(k.s - a, T.L); if (q < 74) k.safe = a - 6; } return; }
   if (g !== null && k.y < g - 3) k.fall = 2, k.safe = k.s;
   // things on the road
@@ -675,7 +679,7 @@ const size = k => k.small > 0 ? .55 : 1, slope = k => { const a = ground(k.s + 1
 function drawKart(k) {
   if (k.inv > 0 && k.spin <= 0 && !k.star && !k.fall && sin(clock * 40) > .3) return;
   const z = size(k), yaw = k.yaw - k.vis + (k.spin > 0 ? (1.15 - k.spin) / 1.15 * TAU * 2 : 0), tint = k.star > 0 ? [...hsl(clock * 1.5 % 1, 1, .6), .45] : null, sq = 1 + (k.on ? sin(clock * 22 + k.c) * .008 * min(1, k.sp / 10) : 0);
-  const B = trs(k.x, k.y, k.z, yaw, k.pitch, -k.steer * .05 - k.drift * .07 + (k.trick ? min(1, (k.air) * 1.4) * TAU : 0), z, z * sq, z);
+  const B = trs(k.x, k.y, k.z, yaw, k.pitch, -k.steer * .05 - k.drift * .07 + (k.trick ? smooth(0, .6, k.air - k.trickT) * TAU : 0), z, z * sq, z);
   draw(kartM[k.c], B, tint); for (const [x, zz, f] of [[-.92, 1.0, 1], [.92, 1.0, 1], [-.95, -1.02, 0], [.95, -1.02, 0]]) draw(wheelMesh, mul(B, trs(x, .36, zz, f ? -k.steer * .4 : 0, -k.wh, 0, 1.0)), tint);
 }
 // portraits and item icons are rendered once with the same engine
@@ -738,8 +742,8 @@ function menu() {
   $('crits').classList.toggle('two', opt.players > 1); $('crits').querySelectorAll('.crit').forEach((b, i) => { b.classList.toggle('p1', opt.crit[0] === i); b.classList.toggle('p2', opt.players > 1 && opt.crit[1] === i); b.setAttribute('aria-pressed', opt.crit.slice(0, opt.players).includes(i)); });
   const c = CRIT[opt.crit[who]]; $('stats').innerHTML = ['Top speed', 'Acceleration', 'Handling', 'Weight'].map((n, i) => `<div>${n}<div><i style="width:${c.st[i] * 20}%"></i></div></div>`).join('');
   $('goBtn').textContent = opt.mode ? 'Start race' : 'Start Grand Prix'; const b = rec.best[TRACKS[opt.track].id];
-  $('keysHelp').innerHTML = (tch.on ? 'Slide your left thumb to steer; the kart drives itself. Hold <b>DRIFT</b> while turning, then let go.' : opt.players > 1 ? '<b>Player 1</b> W A S D, Space to drift, E for items &middot; <b>Player 2</b> arrow keys, right Shift or / to drift, Enter for items' : '<b>Arrow keys</b> or <b>W A S D</b> to drive &middot; <b>Space</b> to hop and drift &middot; <b>E</b> or <b>Enter</b> to use an item (hold back to throw it behind you) &middot; <b>P</b> pause &middot; <b>M</b> mute') +
-    '<br>Hold a drift until the sparks turn blue, orange or purple, then let go for a boost. Gamepads work too.' + (opt.mode && b ? `<br>Your best on this track: <b>${fmt(b)}</b>` : '');
+  $('keysHelp').innerHTML = (tch.on ? 'Slide your left thumb to steer; the kart drives itself. Tap <b>JUMP / DRIFT</b> to jump. Hold it while turning, then let go.' : opt.players > 1 ? '<b>Player 1</b> W A S D, Space to drift, E for items &middot; <b>Player 2</b> arrow keys, right Shift or / to drift, Enter for items' : '<b>Arrow keys</b> or <b>W A S D</b> to drive &middot; <b>Space</b> to jump and drift &middot; <b>E</b> or <b>Enter</b> to use an item (hold back to throw it behind you) &middot; <b>P</b> pause &middot; <b>M</b> mute') +
+    '<br>Hold a drift until the sparks turn blue, orange or purple, then let go for a boost. Press the same button on a ramp for a trick and a boost when you land. Gamepads work too.' + (opt.mode && b ? `<br>Your best on this track: <b>${fmt(b)}</b>` : '');
 }
 $('crits').innerHTML = CRIT.map((c, i) => `<button class="crit" aria-label="${c.name} the ${c.id}"><img alt="" src="${faces[i].toDataURL()}"><i class="a">P1</i><i class="b">P2</i>${c.name}</button>`).join('');
 $('crits').querySelectorAll('.crit').forEach((b, i) => b.onclick = () => { audio(); if (opt.players > 1 && opt.crit[1 - who] === i) opt.crit[1 - who] = opt.crit[who]; opt.crit[who] = i; if (opt.players > 1) who = 1 - who; menu(); });
