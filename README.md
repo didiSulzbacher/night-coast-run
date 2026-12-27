@@ -71,9 +71,10 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 
 `games/neon-breakout/` is a brick breaker in a single HTML file.
 
-- 15 levels, with a boss fight every fifth level: the Warden, the Hydra and the Overmind. Bosses move, shoot at your paddle (a hit stuns it for a moment) and the Overmind summons new bricks. After level 15 the levels loop, faster.
+- 15 levels, with a boss fight every fifth level: the Warden, the Hydra and the Overmind. Bosses move, shoot at your paddle (a hit makes it sluggish for a moment) and the Overmind summons new bricks. After level 15 the levels loop, faster.
 - Bricks: plain, tough (2 hits), hard (3 hits), steel (unbreakable), explosive (takes out its neighbours) and power-up bricks.
 - Power-ups: multi-ball, wide paddle, lasers, slow ball, catch, fireball, extra life, and a narrow paddle to avoid. Breaking bricks without touching the paddle builds a combo multiplier up to x5.
+- If you go nine seconds without breaking a brick, lightning starts taking them out for you, so levels don't drag on over the last few.
 - Level editor: paint your own level, play-test it, and share it as a level code (`NB1:...`) that anyone can load.
 - Controls: mouse, touch or arrow keys to move, click, tap or Space to launch, P to pause. High score and unlocked levels are saved in the browser.
 
@@ -82,7 +83,7 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 `games/star-swarm/` is a vertical shoot-'em-up in a single HTML file.
 
 - Three sectors of enemy waves (drones, fighters, kamikazes, turrets, spinners and cruiser mini-bosses), each ending in a bullet-hell boss with three phases: the Hive Queen, the Dreadnought and the Core. After sector 3 the game loops, harder.
-- Your guns fire on their own. Power-ups upgrade them to five levels, add up to three homing missiles, give you a shield or an extra bomb. Bombs clear the screen of bullets and turn them into medals.
+- Your guns fire on their own. Power-ups upgrade them to five levels, add up to three homing missiles, give you a shield or an extra bomb. Bombs clear the screen of bullets and turn them into medals. Beating a boss earns an extra ship.
 - Killing enemies in quick succession builds a chain multiplier up to x8, and medals are worth more while it lasts.
 - Easy, Normal and Hard difficulty.
 - Controls: mouse, or drag anywhere on a touch screen (your finger can stay below the ship), or the arrow keys with Shift to move slowly. X, B, Space, right-click or the BOMB button for bombs, P to pause. The high score is saved in the browser.
@@ -94,7 +95,7 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 - Play against 1 to 3 computer tanks, or with 2 players on one keyboard (plus up to 2 computer tanks). Rounds go to the last tank standing, and a match is first to 3, 5 or 7 round wins.
 - Every round gets a new symmetric map: steel walls that shells bounce off, brick walls that break after two hits, and bushes to hide in.
 - Power-ups: rapid fire, triple shot, explosive shells (they blast through brick), shield, speed and repair. Each tank takes three hits.
-- Computer tanks come in Rookie, Veteran and Ace. They find paths through the maze, shoot their way through brick, look for bank shots off steel walls and dodge incoming shells.
+- Computer tanks come in Rookie, Veteran and Ace. They find paths through the maze, shoot their way through brick, look for bank shots off steel walls and dodge incoming shells. Rookies reload slowly, aim badly and don't dodge.
 - Controls: player 1 drives with W A S D and fires with Space or F. Player 2 drives with the arrow keys and fires with Enter or /. On touch screens there's a joystick and a fire button. P pauses. On a tall phone screen the arena turns portrait.
 
 # Turbo Cup
@@ -103,7 +104,7 @@ On touch screens, on-screen buttons appear automatically. Best cash and jobs don
 
 - Four tracks: Harbor Loop, Canyon Run, Snow Ridge (slippery) and Neon Nights. Each race is three laps against five rivals.
 - Championship: race all four tracks for points (10, 8, 6, 5, 4, 3) with standings after every race. Or pick any track for a quick race.
-- Four cars to choose from (Furore GT, Stallion, Zippy, Cosmo) and three rival levels. Rivals brake for corners, swing wide into them, pull out to overtake and recover from crashes.
+- Four cars to choose from (Furore GT, Stallion, Zippy, Cosmo) and three rival levels. Rivals brake for corners, swing wide into them, pull out to overtake and recover from crashes. Better rivals carry more speed through corners, and the pack eases off or pushes on to stay near you.
 - Grass slows you down and tyre walls bounce you back. Cutting across the infield doesn't count as progress.
 - Controls: arrow keys or W A S D, Space to handbrake and drift, P to pause. On touch screens there are on-screen buttons. Lap records and cups won are saved in the browser.
 
