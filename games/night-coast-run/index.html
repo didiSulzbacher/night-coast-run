@@ -841,7 +841,7 @@ canvas{display:block;width:100%;height:100%}
       speed *= 0.1; shake = 0.5; endDrift(false);
       police.forEach(pol => pol.leaving = true); policeCd = 5;
       showToast('Busted! They rough up your car');
-      applyDamage(0.4);
+      applyDamage(0.3);
       return;
     }
     addTime(-6);
@@ -1242,7 +1242,8 @@ canvas{display:block;width:100%;height:100%}
         }
         if ((V.plow || mode === 'derby') && !car.isRival && U.overlap(playerX, PW, car.offset, CAR_U, 0.8)) {
           if (V.plow) questEvent('tankplow', 1);
-          knockCar(car); applyDamage(V.plow ? 0.015 : 0.03); speed *= V.plow ? 0.95 : 0.82; shake = Math.max(shake, 0.2);
+          // wrecking cars is the point of the derby, so there it barely hurts
+          knockCar(car); applyDamage(mode === 'derby' ? 0.01 : V.plow ? 0.015 : 0.03); speed *= V.plow ? 0.95 : 0.82; shake = Math.max(shake, 0.2);
           continue;
         }
         if (speed > car.speed && U.overlap(playerX, PW, car.offset, CAR_U, 0.8)) {

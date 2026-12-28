@@ -194,7 +194,7 @@ const sfx = {
 let state = 'menu', G = null, mode = 'campaign', levelIdx = 0, editGrid = null, editType = 'r';
 const keys = {};
 let pointerX = null, shake = 0, time = 0, toastT = 0;
-const balls = [], drops = [], lasers = [], shots = [], parts = [], flashes = [];
+const balls = [], drops = [], lasers = [], shots = [], parts = [], flashes = [], bolts = [];
 let grid = [], boss = null, brickCache = null, brickDirty = true;
 
 function parseMap(rows) {
@@ -221,7 +221,7 @@ function newGame(start) {
 function startLevel(i) {
   levelIdx = i;
   balls.length = drops.length = lasers.length = shots.length = parts.length = flashes.length = 0;
-  G.fx = {}; G.combo = 0; G.stun = 0;
+  G.fx = {}; G.combo = 0; G.stun = 0; G.dry = 0; bolts.length = 0;
   let def;
   if (mode === 'custom') def = { name: 'Your level', map: codeToMap(rec.custom) || [] };
   else def = LEVELS[i % LEVELS.length];
@@ -266,7 +266,7 @@ function breakBrick(i) {
   const b = grid[i]; if (!b) return;
   const T = TYPES[b.t], r = brickRect(i);
   grid[i] = null; brickDirty = true;
-  G.combo++;
+  G.combo++; G.dry = 0;
   const mult = Math.min(5, 1 + Math.floor(G.combo / 4));
   G.score += (b.t === 'U' ? 150 : b.t === 'T' ? 100 : 50) * mult;
   sfx.brick(G.combo);
@@ -360,6 +360,7 @@ function update(dt) {
   for (let i = drops.length - 1; i >= 0; i--) if (drops[i].y > H + 20) drops.splice(i, 1);
 
   if (boss && !boss.dead) updateBoss(dt);
+  zap(dt);
   for (const s of shots) {
     s.x += s.vx * dt; s.y += s.vy * dt;
     if (s.y > PY - 6 && s.y < PY + 18 && Math.abs(s.x - G.padX) < G.padW / 2 + 6) {
@@ -375,11 +376,28 @@ function update(dt) {
   }
   if (G.score > rec.hi) rec.hi = G.score;
 }
+// No brick broken for a while: lightning takes one out, so a level never drags on over the last few.
+// (Not in your own levels, where clearing it proves it can be done.)
+function zap(dt) {
+  for (const z of bolts) z.t -= dt;
+  for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].t <= 0) bolts.splice(i, 1);
+  if (mode === 'custom' || (boss && !boss.dead) || balls.every(b => b.stuck)) return;
+  G.dry += dt;
+  if (G.dry < 9) return;
+  const left = []; grid.forEach((b, i) => { if (b && TYPES[b.t].hp !== Infinity) left.push(i); });
+  if (!left.length) return;
+  const i = pick(left), r = brickRect(i), x = r.x + BW / 2, y = r.y + BH / 2, pts = [];
+  for (let k = 0; k <= 8; k++) pts.push(x + (k < 8 ? rnd(-22, 22) : 0), TOP + (y - TOP) * k / 8);
+  bolts.push({ pts, t: .3 }); tone(1800, .18, .07, 'sawtooth', 0, 200); shake = Math.max(shake, 5);
+  breakBrick(i);
+  G.dry = 6.5; // keeps coming every 2.5 seconds until the ball breaks one itself
+}
 function movePaddle(dt) {
-  if (G.stun > 0) { G.stun -= dt; return; }
+  let spd = 1;
+  if (G.stun > 0) { G.stun -= dt; spd = .4; } // hit by a boss: sluggish, not frozen
   const kl = keys.ArrowLeft || keys.KeyA, kr = keys.ArrowRight || keys.KeyD;
-  if (kl || kr) { G.padX += ((kr ? 1 : 0) - (kl ? 1 : 0)) * 820 * dt; pointerX = null; }
-  else if (pointerX !== null) G.padX += (pointerX - G.padX) * Math.min(1, dt * 30);
+  if (kl || kr) { G.padX += ((kr ? 1 : 0) - (kl ? 1 : 0)) * 820 * spd * dt; pointerX = null; }
+  else if (pointerX !== null) G.padX += clamp((pointerX - G.padX) * Math.min(1, dt * 30), spd < 1 ? -330 * dt : -1e9, spd < 1 ? 330 * dt : 1e9);
   G.padX = clamp(G.padX, G.padW / 2, W - G.padW / 2);
 }
 function stickBalls() { for (const b of balls) if (b.stuck) { b.x = clamp(G.padX + b.off, G.padX - G.padW / 2 + 6, G.padX + G.padW / 2 - 6); b.y = PY - BR - 1; } }
@@ -571,6 +589,11 @@ function render() {
   }
   ctx.fillStyle = '#ff4f6d';
   for (const l of lasers) ctx.fillRect(l.x - 2, l.y - 14, 4, 14);
+  for (const z of bolts) {
+    ctx.globalAlpha = Math.min(1, z.t * 5); ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 4; ctx.shadowColor = '#4ff0e0'; ctx.shadowBlur = 20;
+    ctx.beginPath(); for (let k = 0; k < z.pts.length; k += 2) k ? ctx.lineTo(z.pts[k], z.pts[k + 1]) : ctx.moveTo(z.pts[k], z.pts[k + 1]);
+    ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
   for (const s of shots) { ctx.fillStyle = boss ? boss.color : '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, 6.3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, 6.3); ctx.fill(); }
 
   // paddle
@@ -623,7 +646,7 @@ function drawHud() {
   ctx.fillStyle = '#c9c2d6'; ctx.font = '700 15px "Barlow Semi Condensed", sans-serif'; ctx.fillText(G.name, W / 2, 54);
   const mult = Math.min(5, 1 + Math.floor(G.combo / 4));
   if (mult > 1) { ctx.fillStyle = '#ff5fd2'; ctx.font = '400 18px Bungee, Impact, sans-serif'; ctx.fillText('x' + mult, W / 2, 78); }
-  for (let k = 0; k < G.lives; k++) { ctx.fillStyle = '#4ff0e0'; rrect(ctx, W - 50 - k * 38, 30, 30, 9, 4); ctx.fill(); }
+  for (let k = 0; k < G.lives; k++) { ctx.fillStyle = '#4ff0e0'; const s = G.lives > 6 ? 26 : 38; rrect(ctx, W - 12 - s - k * s, 30, s - 8, 9, 4); ctx.fill(); }
   // active power-up timers
   let x = 20;
   for (const k in G.fx) {

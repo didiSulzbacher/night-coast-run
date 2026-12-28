@@ -296,9 +296,10 @@ function hitBoss(d) {
     for (let k = 0; k < 30; k++) items.push({ x: B.x + rnd(-80, 80), y: B.y + rnd(-60, 60), vx: rnd(-60, 60), vy: rnd(-200, -40), type: 'medal' });
     items.push({ x: B.x, y: B.y, vx: 0, vy: -100, type: 'P' });
     boss = null; clearBullets(true);
+    if (P.lives < 6) P.lives++;
     G.sector++;
-    if (G.sector >= SECTORS.length) { G.sector = 0; G.loop++; showBanner(`Loop ${G.loop + 1}: harder!`, 3); }
-    else showBanner(SECTORS[G.sector].name, 3);
+    if (G.sector >= SECTORS.length) { G.sector = 0; G.loop++; showBanner(`Loop ${G.loop + 1}: harder! Extra ship`, 3); }
+    else showBanner(`${SECTORS[G.sector].name.split(':')[0]}: extra ship!`, 3);
     G.wave = -1; G.gap = 4;
     rec.best = Math.max(rec.best, G.sector + G.loop * 3); save();
   }
@@ -315,7 +316,7 @@ function update(dt) {
   if (G.bannerT > 0) G.bannerT -= dt;
 
   // player
-  if (P.dead > 0) { P.dead -= dt; if (P.dead <= 0) { P.x = W / 2; P.y = H - 140; P.inv = 2.5; } }
+  if (P.dead > 0) { P.dead -= dt; if (P.lives <= 0) { if (P.dead <= 0) { gameOver(); return; } } else if (P.dead <= 0) { P.x = W / 2; P.y = H - 140; P.inv = 2.5; items.push({ x: W / 2, y: H * .3, vx: 0, vy: 0, type: 'P' }); } }
   else {
     const slow = keys.ShiftLeft || keys.ShiftRight;
     const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
@@ -454,8 +455,10 @@ function damageEnemy(e, d) {
   boom(e.type === 'cruiser' ? 1 : .25, e.type === 'cruiser' ? .4 : .12, e.type === 'cruiser' ? 300 : 900);
   const medals = e.type === 'cruiser' ? 14 : e.type === 'spinner' || e.type === 'turret' ? 5 : 1;
   for (let k = 0; k < medals; k++) items.push({ x: e.x + rnd(-10, 10), y: e.y, vx: rnd(-80, 80), vy: rnd(-160, -40), type: 'medal' });
+  // luck plays a part, but a weak ship never has to wait long for its next power-up
   const r = R(), big = e.type === 'cruiser';
-  if (big || r < .07) items.push({ x: e.x, y: e.y, vx: 0, vy: -80, type: 'P' });
+  G.dry = (G.dry || 0) + 1;
+  if (big || r < .07 || (P.power < 4 && G.dry >= 9)) { G.dry = 0; items.push({ x: e.x, y: e.y, vx: 0, vy: -80, type: 'P' }); }
   else if (r < .1) items.push({ x: e.x, y: e.y, vx: 0, vy: -80, type: 'M' });
   else if (r < .115) items.push({ x: e.x, y: e.y, vx: 0, vy: -80, type: 'S' });
   else if (r < .125) items.push({ x: e.x, y: e.y, vx: 0, vy: -80, type: 'B' });
@@ -477,7 +480,7 @@ function hurtPlayer() {
   P.lives--; P.dead = 1.4; P.power = Math.max(1, P.power - 1); P.missiles = Math.max(0, P.missiles - 1); P.bombs = Math.max(P.bombs, 3);
   G.chain = 0;
   clearBullets(false);
-  if (P.lives <= 0) { P.dead = 99; setTimeout(gameOver, 1500); }
+  if (P.lives <= 0) P.dead = 1.5; // then game over, see update()
 }
 function bomb() {
   if (state !== 'play' || P.dead > 0 || P.bombs <= 0) return;

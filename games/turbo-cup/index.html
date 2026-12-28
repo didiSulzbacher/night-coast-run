@@ -376,8 +376,9 @@ function drive(v, dt) {
   v.steer = clamp(diff * 2.6, -1, 1);
   // rubber band: a little help or a little patience, depending on where you are
   const P = race.player, gap = (v.prog - P.prog) / TR.len;
-  const band = P.finished ? 1 : clamp(1 - gap * .12, .93, 1.05);
-  const want = TR.lim[(v.idx + 8) % TR.N] * (.45 + .55 * TR.def.grip) * v.c.top * band;
+  // better drivers also carry more speed through the corners
+  const band = P.finished ? 1 : clamp(1 - gap * .45, [.8, .86, .92][rec.diff], [1, 1.04, 1.08][rec.diff]);
+  const want = Math.pow(TR.lim[(v.idx + 8) % TR.N] * (.45 + .55 * TR.def.grip), [1, .7, .4][rec.diff]) * v.c.top * band;
   const vf = v.vx * Math.cos(v.a) + v.vy * Math.sin(v.a);
   v.thr = vf < want - 8 ? 1 : vf > want + 30 ? -1 : 0;
   v.hb = Math.abs(diff) > .9 && vf > 220;
